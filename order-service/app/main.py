@@ -7,7 +7,8 @@ app = FastAPI(title="Order Service")
 
 # Product Service address
 
-PRODUCT_SERVICE_URL = "http://localhost:8001"
+#PRODUCT_SERVICE_URL = "http://localhost:8001"
+PRODUCT_SERVICE_URL = "http://product-service:8001"
 
 # Sample order storage
 
