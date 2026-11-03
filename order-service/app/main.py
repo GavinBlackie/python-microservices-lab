@@ -78,7 +78,6 @@ def create_order(order: OrderRequest):
         )
 
     if order.quantity > product["stock"]:
-
         raise HTTPException(
 
         status_code=400,
