@@ -9,6 +9,7 @@ app = FastAPI(title="Order Service")
 
 #PRODUCT_SERVICE_URL = "http://localhost:8001"
 PRODUCT_SERVICE_URL = "http://product-service:8001"
+CUSTOMER_SERVICE_URL = "http://customer-service:8003"
 
 # Sample order storage
 
@@ -18,9 +19,9 @@ orders = []
 class OrderRequest(BaseModel):
     product_id: int
     quantity: int
+    customer_id: int
 
 @app.get("/")
-
 def home():
     return {
     "message": "Welcome to Order Service"
@@ -67,6 +68,37 @@ def create_order(order: OrderRequest):
 
         )
 
+    try:
+        cust_resp = requests.get(
+        
+        f"{CUSTOMER_SERVICE_URL}/customers/{order.customer_id}",
+
+        timeout=5
+
+        )
+    
+        if cust_resp.status_code == 404:
+            raise HTTPException(
+
+            status_code=404,
+
+            detail="Customer not found"
+
+            )
+    
+        cust_resp.raise_for_status()
+
+        customer = cust_resp.json()
+    
+    except requests.RequestException:
+        raise HTTPException(
+
+        status_code=503,
+
+        detail="Customer Service is unavailable"
+
+        )
+
     # Check stock
 
     if order.quantity <= 0:
@@ -98,6 +130,8 @@ def create_order(order: OrderRequest):
     "order_id": len(orders) + 1,
 
     "product_id": product["id"],
+
+    "customer" : {"customer_id": customer["customer_id"], "name" : customer["name"]},
 
     "product_name": product["name"],
 

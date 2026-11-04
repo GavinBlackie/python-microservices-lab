@@ -1,20 +1,47 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 # create app object
 app = FastAPI(title="Customer Service")
 
 # the List of customers
-customers = []
+customers = [
+{
+  "customer_id": 1,
+  "name": "Patrick",
+  "address" : "101 Main Street"
+},
+{
+  "customer_id": 2,
+  "name": "Spongebob",
+  "address" : "202 Right Street Avenue"
+},
+{
+  "customer_id": 3,
+  "name": "Squidward",
+  "address" : "303 Fake Street Lane"
+}]
+
+class Customer(BaseModel):
+    customer_id: int
+    name: str
+    address: str
 
 # -- Endpoints --
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to Gavin's customer service!!"
+    }
+
 @app.get("/customers")
 def get_all_customers():
     return customers
 
-@app.get("/customers/{id}")
-def get_customer(customer_id):
+@app.get("/customers/{customer_id}")
+def get_customer(customer_id : int):
     for c in customers:
-        if c["id"] == customer_id:
+        if c["customer_id"] == customer_id:
             return c
 
     # Else raise an exception, customer cannot be found
@@ -24,11 +51,15 @@ def get_customer(customer_id):
     )
 
 @app.post("/customers")
-def register_customer(new_customer):
+def register_customer(new_customer : Customer):
     for c in customers:
-        if c["id"] == new_customer["id"]:
+        if c["customer_id"] == new_customer.customer_id:
             raise HTTPException(
                 status_code=404,
                 detail="Customer cannot be found"
             )
-    customers.append(new_customer)
+        
+    customers.append(new_customer.model_dump())
+    return {
+        "message": "Successfully added a new customer!"
+    }
